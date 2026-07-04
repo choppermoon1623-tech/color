@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>いろいろカラーラボ 〜色彩を体験して学ぼう〜</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;
+    background:linear-gradient(160deg,#fdf6ec 0%,#f0f7ff 60%,#f5f0ff 100%);
+    color:#3a3a3a;min-height:100vh;
+  }
+  header{
+    text-align:center;padding:22px 12px 10px;
+  }
+  header h1{
+    font-size:clamp(22px,4vw,34px);
+    background:linear-gradient(90deg,#e85d5d,#e8a13d,#c9b426,#4caf6e,#3b9bd6,#7d6bd1,#c95dba);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    letter-spacing:.05em;
+  }
+  header p{font-size:13px;color:#777;margin-top:4px;}
+  nav{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+    padding:12px;position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.85);backdrop-filter:blur(6px);
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+  }
+  .tabbtn{
+    border:none;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:bold;
+    background:#fff;color:#555;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12);
+    transition:transform .15s, background .15s;font-family:inherit;
+  }
+  .tabbtn:hover{transform:translateY(-2px);}
+  .tabbtn.on{background:linear-gradient(135deg,#ff9a76,#ff6b9d);color:#fff;}
+  main{max-width:1000px;margin:0 auto;padding:18px 14px 60px;}
+  main>section{display:none;animation:fadein .3s;}
+  main>section.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .card{
+    background:#fff;border-radius:18px;padding:20px;margin-bottom:18px;
+    box-shadow:0 4px 14px rgba(80,80,120,.10);
+  }
+  .card h2{font-size:19px;margin-bottom:6px;color:#444;}
+  .card h3{font-size:16px;margin:14px 0 6px;color:#555;}
+  .card p.lead{font-size:13.5px;color:#777;line-height:1.7;margin-bottom:10px;}
+  .sw-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0;}
+  .sw{
+    display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#666;
+  }
+  .sw .chip{
+    width:62px;height:62px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 2px 5px rgba(0,0,0,.12);
+  }
+  .slider-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px;}
+  .slider-row label{width:7.5em;font-weight:bold;color:#666;font-size:13px;}
+  .slider-row output{width:4em;text-align:right;font-size:13px;color:#888;}
+  input[type=range]{flex:1;height:26px;cursor:pointer;accent-color:#ff6b9d;}
+  input[type=range].hue-track{
+    appearance:none;-webkit-appearance:none;border-radius:999px;height:14px;
+    background:linear-gradient(90deg,hsl(0,85%,55%),hsl(60,85%,55%),hsl(120,85%,55%),hsl(180,85%,55%),hsl(240,85%,55%),hsl(300,85%,55%),hsl(360,85%,55%));
+  }
+  input[type=range].hue-track::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid #555;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  .btn{
+    border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:bold;cursor:pointer;
+    background:#5b8def;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);font-family:inherit;
+    transition:transform .12s;
+  }
+  .btn:hover{transform:scale(1.04);}
+  .btn.ghost{background:#eee;color:#555;}
+  .btn.warm{background:linear-gradient(135deg,#ff8a5c,#ff5c7a);}
+  .btn.cool{background:linear-gradient(135deg,#4aa8e0,#6a7de8);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .note{
+    background:#fff8e6;border-left:5px solid #ffc24d;border-radius:8px;
+    padding:10px 12px;font-size:13px;color:#7a6420;line-height:1.7;margin-top:10px;
+  }
+  /* 色相環 */
+  #wheelWrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+  #wheelSvg{width:min(340px,90vw);height:auto;flex-shrink:0;}
+  .wseg{cursor:pointer;transition:opacity .2s;}
+  .relbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .relbtn{
+    border:2px solid #ddd;background:#fff;border-radius:999px;padding:7px 13px;
+    font-size:13px;font-weight:bold;color:#666;cursor:pointer;font-family:inherit;
+  }
+  .relbtn.on{border-color:#ff6b9d;background:#ffeef4;color:#e0457f;}
+  /* スライダー実験室 */
+  #slPreviewWrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;}
+  #slPreview{
+    width:150px;height:150px;border-radius:20px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.15);
+  }
+  #slName{font-size:15px;font-weight:bold;color:#555;margin-top:6px;}
+  .contrast-demo{display:flex;gap:0;border-radius:12px;overflow:hidden;width:160px;height:80px;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+  .contrast-demo div{flex:1;display:flex;align-items:center;justify-content:center;}
+  .contrast-demo .dot{width:36px;height:36px;border-radius:50%;}
+  .tonebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  /* 塗り絵 */
+  #nurieSvg{width:100%;max-width:560px;height:auto;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+  #nurieSvg [data-region]{cursor:pointer;transition:fill .15s;}
+  #nurieSvg [data-region]:hover{filter:brightness(1.06);}
+  #palette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+  .pchip{
+    width:34px;height:34px;border-radius:9px;cursor:pointer;border:2px solid rgba(0,0,0,.1);
+    transition:transform .1s;
+  }
+  .pchip:hover{transform:scale(1.12);}
+  .pchip.cur{border:3px solid #333;transform:scale(1.12);}
+  #curColorBox{display:flex;align-items:center;gap:8px;font-size:13px;color:#666;margin-top:6px;}
+  #curColor{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);}
+  #odaiBanner{
+    background:linear-gradient(135deg,#e8f4ff,#f3eaff);border-radius:10px;padding:10px 14px;
+    font-size:14px;font-weight:bold;color:#5a5a8a;margin:8px 0;
+  }
+  /* 心理 */
+  .psy-stage{background:#9e9e9e;border-radius:12px;padding:24px;display:flex;justify-content:center;gap:40px;align-items:center;min-height:130px;}
+  .psy-shape{width:70px;height:70px;border-radius:12px;}
+  .psy-circle{border-radius:50%;}
+  /* クイズ */
+  #quizOpts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;}
+  .qopt{
+    border:2px solid #ddd;background:#fff;border-radius:12px;padding:10px;cursor:pointer;
+    font-size:14px;font-weight:bold;color:#555;min-width:90px;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s;
+  }
+  .qopt:hover{transform:scale(1.05);border-color:#aaa;}
+  .qopt .chip{width:58px;height:58px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);}
+  .qopt.right{border-color:#4caf6e;background:#ebf8f0;}
+  .qopt.wrong{border-color:#e85d5d;background:#fdeeee;}
+  #quizFb{font-size:15px;font-weight:bold;line-height:1.7;min-height:1.5em;color:#555;}
+  #quizProgress{font-size:13px;color:#888;margin-bottom:8px;}
+  #quizResult h3{font-size:22px;color:#e0457f;margin-bottom:8px;}
+  footer{text-align:center;font-size:12px;color:#aaa;padding:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 いろいろカラーラボ</h1>
+  <p>さわって・ためして・体で覚える色彩学習アプリ（中学校 美術）</p>
+</header>
+
+<nav>
+  <button class="tabbtn on" data-tab="tab-wheel">🌈 色相環</button>
+  <button class="tabbtn" data-tab="tab-slider">🎚️ スライダー実験室</button>
+  <button class="tabbtn" data-tab="tab-scheme">🎭 配色レッスン</button>
+  <button class="tabbtn" data-tab="tab-nurie">🖌️ 塗り絵スタジオ</button>
+  <button class="tabbtn" data-tab="tab-shinri">💭 色の心理</button>
+  <button class="tabbtn" data-tab="tab-quiz">❓ 色彩クイズ</button>
+</nav>
+
+<main>
+
+<!-- ============ 1. 色相環 ============ -->
+<section id="tab-wheel" class="active">
+  <div class="card">
+    <h2>🌈 色相環をさわってみよう</h2>
+    <p class="lead">色相環（しきそうかん）は、色を虹の順番に丸く並べたもの。<b>輪の中の色をクリック</b>すると、その色と仲間の色がパッと光るよ。下のボタンで「関係」を切りかえてみてね。</p>
+    <div class="relbtns" id="relBtns"></div>
+    <div id="wheelWrap">
+      <svg id="wheelSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div style="flex:1;min-width:240px;">
+        <h3 id="relTitle"></h3>
+        <p class="lead" id="relDesc"></p>
+        <div class="sw-row" id="relSwatches"></div>
+        <div class="note" id="relNote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. スライダー実験室 ============ -->
+<section id="tab-slider">
+  <div class="card">
+    <h2>🎚️ スライダーで色をつくろう</h2>
+    <p class="lead">色は <b>色相（どんな色か）・彩度（あざやかさ）・明度（明るさ）</b> の3つで決まるよ。スライダーを動かして、色の変化を体で覚えよう！</p>
+    <div class="slider-row"><label>色相（色み）</label><input type="range" class="hue-track" id="slH" min="0" max="359" value="200"><output id="slHv">200°</output></div>
+    <div class="slider-row"><label>彩度（あざやかさ）</label><input type="range" id="slS" min="0" max="100" value="80"><output id="slSv">80%</output></div>
+    <div class="slider-row"><label>明度（明るさ）</label><input type="range" id="slL" min="0" max="100" value="55"><output id="slLv">55%</output></div>
+    <div id="slPreviewWrap">
+      <div>
+        <div id="slPreview"></div>
+        <div id="slName"></div>
+      </div>
+      <div>
+        <p class="lead" style="margin-bottom:4px;">同じ色でも、まわりの色で見え方が変わるよ（対比効果）👇</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div class="contrast-demo"><div style="background:#fff;"><div class="dot" id="dotW"></div></div><div style="background:#222;"><div class="dot" id="dotB"></div></div></div>
+          <div class="contrast-demo" id="compBgDemo"><div><div class="dot" id="dotC1"></div></div><div><div class="dot" id="dotC2"></div></div></div>
+        </div>
+        <p class="lead" style="margin-top:6px;font-size:12px;">左：白と黒の上 ／ 右：補色どうしの上に置いた同じ色</p>
+      </div>
+    </div>
+    <h3>トーン（色の調子）を体験</h3>
+    <p class="lead">彩度と明度の組み合わせを「トーン」と呼ぶよ。ボタンを押すとスライダーが動くから、ちがいを見てみよう。</p>
+    <div class="tonebtns">
+      <button class="btn ghost" data-tone="90,50">ビビッド（あざやか）</button>
+      <button class="btn ghost" data-tone="65,85">ペール（うすい）</button>
+      <button class="btn ghost" data-tone="55,68">ライト（明るい）</button>
+      <button class="btn ghost" data-tone="65,30">ダーク（暗い）</button>
+      <button class="btn ghost" data-tone="20,55">グレイッシュ（にごった）</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. 配色レッスン ============ -->
+<section id="tab-scheme">
+  <div class="card">
+    <h2>🎭 配色レッスン</h2>
+    <p class="lead">「もとになる色」を決めると、下のすべての配色がいっしょに変わるよ。スライダーを動かして、配色のルールを見つけよう！</p>
+    <div class="slider-row"><label>もとになる色</label><input type="range" class="hue-track" id="schemeH" min="0" max="345" step="15" value="0"><output id="schemeHv">赤</output></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>補色（ダイアード配色）</h2>
+      <p class="lead">色相環で<b>正反対</b>にある2色。おたがいを最も引き立て合う、インパクトの強い配色だよ。</p>
+      <div class="sw-row" id="scDyad"></div>
+    </div>
+    <div class="card">
+      <h2>トライアド配色</h2>
+      <p class="lead">色相環を<b>3等分</b>した3色。バランスが良く、にぎやかで楽しい印象になるよ。</p>
+      <div class="sw-row" id="scTriad"></div>
+    </div>
+    <div class="card">
+      <h2>類似色の配色</h2>
+      <p class="lead">色相環で<b>となりどうし</b>の色。まとまりがあって、おだやかで安心する印象に。</p>
+      <div class="sw-row" id="scAnalog"></div>
+    </div>
+    <div class="card">
+      <h2>スプリット・コンプリメンタリー</h2>
+      <p class="lead">補色の<b>両どなり</b>を使う配色。補色ほど強すぎず、おしゃれにまとまるよ。</p>
+      <div class="sw-row" id="scSplit"></div>
+    </div>
+    <div class="card">
+      <h2>モノトーン配色</h2>
+      <p class="lead"><b>1つの色相だけ</b>で、明るさを変えて作る配色。統一感バツグン！ 白・グレー・黒だけの「無彩色モノトーン」もあるよ。</p>
+      <div class="sw-row" id="scMono"></div>
+      <div class="sw-row" id="scGray"></div>
+    </div>
+    <div class="card">
+      <h2>グラデーション</h2>
+      <p class="lead">色を<b>少しずつ変化</b>させる技法。2つめの色とステップ数を変えてみよう。</p>
+      <div class="slider-row"><label>2つめの色</label><input type="range" class="hue-track" id="gradH2" min="0" max="359" value="240"><output id="gradH2v"></output></div>
+      <div class="slider-row"><label>ステップ数</label><input type="range" id="gradN" min="3" max="10" value="6"><output id="gradNv">6</output></div>
+      <div class="sw-row" id="scGrad"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 塗り絵スタジオ ============ -->
+<section id="tab-nurie">
+  <div class="card">
+    <h2>🖌️ 塗り絵スタジオ</h2>
+    <p class="lead">パレットの色を選んで、絵の好きな場所をクリック（タップ）して塗ってね。<b>「配色しばり」</b>を選ぶと、その配色ルールの色だけで塗ることになるよ。色彩感覚をきたえるトレーニング！</p>
+    <div id="odaiBanner">🎯 お題：すきなように塗ってみよう！</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="btn ghost" id="odaiBtn">🎲 ランダムお題</button>
+      <button class="btn ghost" id="nurieReset">🧽 ぜんぶ消す</button>
+    </div>
+    <div class="relbtns" id="palModeBtns">
+      <button class="relbtn on" data-pal="free">自由</button>
+      <button class="relbtn" data-pal="dyad">補色しばり</button>
+      <button class="relbtn" data-pal="triad">トライアドしばり</button>
+      <button class="relbtn" data-pal="analog">類似色しばり</button>
+      <button class="relbtn" data-pal="mono">モノトーンしばり</button>
+    </div>
+    <div class="slider-row" id="nurieHueRow" style="display:none;"><label>もとになる色</label><input type="range" class="hue-track" id="nurieHue" min="0" max="345" step="15" value="30"><output id="nurieHuev"></output></div>
+    <div id="palette"></div>
+    <div id="curColorBox">いま選んでいる色：<div id="curColor"></div></div>
+    <svg id="nurieSvg" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="そら" x="0" y="0" width="480" height="220" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <circle data-region="たいよう" cx="400" cy="58" r="30" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <ellipse data-region="くも1" cx="120" cy="52" rx="46" ry="17" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <ellipse data-region="くも2" cx="225" cy="86" rx="36" ry="13" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <polygon data-region="とおくの山" points="150,220 290,90 430,220" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <polygon data-region="ちかくの山" points="0,220 140,70 300,220" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <rect data-region="じめん" x="0" y="220" width="480" height="100" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <rect data-region="いえのかべ" x="55" y="215" width="90" height="70" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <polygon data-region="やね" points="42,215 100,162 158,215" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <rect data-region="ドア" x="85" y="248" width="26" height="37" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <rect data-region="まど" x="120" y="227" width="20" height="17" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <rect data-region="みき" x="330" y="238" width="16" height="48" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <circle data-region="はっぱ" cx="338" cy="212" r="38" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <circle data-region="はな1" cx="200" cy="270" r="10" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <circle data-region="はな2" cx="237" cy="278" r="10" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+      <circle data-region="はな3" cx="272" cy="268" r="10" fill="#f1f1f1" stroke="#aaa" stroke-width="2"/>
+    </svg>
+    <div class="note">💡 ヒント：空と山、屋根と壁……となり合う場所にどんな色を置くと気持ちいいかな？ 「補色しばり」はインパクト、「類似色しばり」はおだやか、しばりごとの<b>印象のちがい</b>を感じてみよう。</div>
+  </div>
+</section>
+
+<!-- ============ 5. 色の心理 ============ -->
+<section id="tab-shinri">
+  <div class="card">
+    <h2>💭 暖色と寒色 〜部屋の模様がえ〜</h2>
+    <p class="lead">赤・橙・黄のなかまは<b>暖色（あたたかく感じる色）</b>、青・青緑・青紫のなかまは<b>寒色（つめたく感じる色）</b>。同じ部屋でも、色を変えると印象がガラッと変わるよ。</p>
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn warm" id="roomWarm">🔥 暖色の部屋</button>
+      <button class="btn cool" id="roomCool">❄️ 寒色の部屋</button>
+    </div>
+    <svg id="roomSvg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);">
+      <rect id="rWall" x="0" y="0" width="300" height="140"/>
+      <rect id="rFloor" x="0" y="140" width="300" height="60"/>
+      <rect x="30" y="28" width="66" height="56" fill="#dff1fb" stroke="#fff" stroke-width="4"/>
+      <line x1="63" y1="28" x2="63" y2="84" stroke="#fff" stroke-width="3"/>
+      <line x1="30" y1="56" x2="96" y2="56" stroke="#fff" stroke-width="3"/>
+      <rect id="rArt" x="200" y="32" width="44" height="34" stroke="#fff" stroke-width="3"/>
+      <rect id="rBed" x="160" y="100" width="115" height="48" rx="8"/>
+      <rect x="166" y="92" width="34" height="16" rx="6" fill="#fff"/>
+      <ellipse id="rRug" cx="85" cy="168" rx="52" ry="15"/>
+    </svg>
+    <p class="lead" id="roomFeel" style="margin-top:8px;font-weight:bold;"></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>進出色と後退色</h2>
+      <p class="lead">同じ距離にあっても、暖色は<b>飛び出して</b>見え（進出色）、寒色は<b>引っこんで</b>見える（後退色）よ。じーっと見比べてみて！</p>
+      <div class="psy-stage">
+        <div class="psy-shape" id="advA" style="background:hsl(5,80%,55%);"></div>
+        <div class="psy-shape" id="advB" style="background:hsl(225,70%,50%);"></div>
+      </div>
+      <button class="btn ghost" style="margin-top:10px;" id="advSwap">↔️ 入れかえる</button>
+    </div>
+    <div class="card">
+      <h2>膨張色と収縮色</h2>
+      <p class="lead">明るい色は<b>大きく</b>（膨張色）、暗い色は<b>小さく</b>（収縮色）見えるよ。2つの円は<b>まったく同じ大きさ</b>！ 信じられる？</p>
+      <div class="psy-stage">
+        <div class="psy-shape psy-circle" style="background:#fff;"></div>
+        <div class="psy-shape psy-circle" style="background:#111;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>軽い色と重い色</h2>
+      <p class="lead">明るい色は<b>軽く</b>、暗い色は<b>重く</b>感じるよ。引っ越し業者の段ボールが白いのは、軽く感じさせるためなんだって！</p>
+      <div class="psy-stage" style="flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:30px;">
+          <div class="psy-shape" id="wtA" style="background:hsl(48,80%,85%);"></div>
+          <div class="psy-shape" id="wtB" style="background:hsl(220,30%,22%);"></div>
+        </div>
+      </div>
+      <button class="btn ghost" style="margin-top:10px;" id="wtSwap">↔️ 入れかえる</button>
+    </div>
+    <div class="card">
+      <h2>色のイメージ じてん</h2>
+      <p class="lead">色をクリックすると、その色が持つイメージが出てくるよ。ポスターや作品づくりのヒントにしてね。</p>
+      <div class="sw-row" id="imgDict"></div>
+      <div class="note" id="imgDictOut">👆 上の色をクリックしてみてね</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. クイズ ============ -->
+<section id="tab-quiz">
+  <div class="card">
+    <h2>❓ 色彩クイズに挑戦！</h2>
+    <p class="lead">全10問。補色・配色名・暖色寒色・色相名から出題されるよ。何点とれるかな？</p>
+    <button class="btn" id="quizStart">🚀 スタート！</button>
+    <div id="quizBox" style="display:none;margin-top:14px;">
+      <div id="quizProgress"></div>
+      <h3 id="quizQ" style="margin-top:0;"></h3>
+      <div class="sw-row" id="quizVis"></div>
+      <div id="quizOpts"></div>
+      <div id="quizFb"></div>
+      <button class="btn" id="quizNext" style="display:none;margin-top:10px;">次の問題へ</button>
+    </div>
+    <div id="quizResult" style="display:none;margin-top:14px;">
+      <h3 id="quizScoreMsg"></h3>
+      <p class="lead" id="quizComment"></p>
+      <button class="btn" id="quizRetry">🔁 もう一回！</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>いろいろカラーラボ — 中学校美術・色彩学習用教材</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const NS="http://www.w3.org/2000/svg";
+const mod360=h=>((h%360)+360)%360;
+const hsl=(h,s,l)=>`hsl(${mod360(h)},${s}%,${l}%)`;
+function hueName(h){
+  h=mod360(h);
+  const t=[[20,"赤"],[50,"橙"],[75,"黄"],[105,"黄緑"],[150,"緑"],[200,"青緑"],[260,"青"],[290,"青紫"],[320,"紫"],[348,"赤紫"],[361,"赤"]];
+  for(const[lim,n]of t){if(h<lim)return n;}
+  return "赤";
+}
+function lerpHue(a,b,t){const d=((b-a+540)%360)-180;return mod360(a+d*t);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function swatchEl(color,label,size){
+  const w=document.createElement("div");w.className="sw";
+  const c=document.createElement("div");c.className="chip";c.style.background=color;
+  if(size){c.style.width=size+"px";c.style.height=size+"px";}
+  w.appendChild(c);
+  if(label!==undefined){const t=document.createElement("span");t.textContent=label;w.appendChild(t);}
+  return w;
+}
+
+/* ---------- タブ切替 ---------- */
+$$(".tabbtn").forEach(b=>b.addEventListener("click",()=>{
+  $$(".tabbtn").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  $$("main>section").forEach(s=>s.classList.remove("active"));
+  $("#"+b.dataset.tab).classList.add("active");
+}));
+
+/* ---------- 1. 色相環 ---------- */
+const REL={
+  dyad:{name:"補色（ダイアード配色）",offsets:[0,180],
+    desc:"色相環で正反対にある色どうし。おたがいを最も強く引き立て合うペアだよ。",
+    note:"💡 クリスマスの赤×緑、スイカの赤×緑など、補色は身のまわりにもいっぱい！"},
+  triad:{name:"トライアド配色",offsets:[0,120,240],
+    desc:"色相環をちょうど3等分する3色。元気でバランスのよい組み合わせ。",
+    note:"💡 信号機（赤・黄・青緑）やスーパーマリオの配色もトライアドに近いよ。"},
+  split:{name:"スプリット・コンプリメンタリー",offsets:[0,150,210],
+    desc:"選んだ色と、その補色の両どなりの2色。補色よりやわらかい印象になるよ。",
+    note:"💡 「強すぎないアクセント」がほしいときに便利な配色テクニック。"},
+  analog:{name:"類似色",offsets:[-30,0,30],
+    desc:"色相環でとなりどうしの色。ケンカせず、しぜんにまとまるよ。",
+    note:"💡 夕焼け（赤→橙→黄）や海（青緑→青→青紫）は自然がつくる類似色配色！"},
+  tetrad:{name:"テトラード配色",offsets:[0,90,180,270],
+    desc:"色相環を4等分する4色。カラフルでにぎやかな印象に。",
+    note:"💡 4色も使うとまとまりにくいから、メインを1色決めるのがコツだよ。"}
+};
+let selHue=0,relMode="dyad";
+const SEG=24,STEP=360/SEG;
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function segPath(cx,cy,r0,r1,a0,a1){
+  const[x0,y0]=polar(cx,cy,r1,a0),[x1,y1]=polar(cx,cy,r1,a1);
+  const[x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);
+  return`M${x0} ${y0} A${r1} ${r1} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 0 0 ${x3} ${y3} Z`;
+}
+const wheelSvg=$("#wheelSvg");
+function buildWheel(){
+  for(let i=0;i<SEG;i++){
+    const h=i*STEP;
+    const p=document.createElementNS(NS,"path");
+    p.setAttribute("d",segPath(160,160,72,144,h-STEP/2,h+STEP/2));
+    p.setAttribute("fill",hsl(h,85,55));
+    p.dataset.hue=h;p.classList.add("wseg");
+    p.addEventListener("click",()=>{selHue=h;updateWheel();});
+    wheelSvg.appendChild(p);
+  }
+  const g=document.createElementNS(NS,"g");g.id="wheelCenterG";
+  const c=document.createElementNS(NS,"circle");
+  c.setAttribute("cx",160);c.setAttribute("cy",160);c.setAttribute("r",56);c.id="wheelCenter";
+  g.appendChild(c);
+  const t1=document.createElementNS(NS,"text");
+  t1.setAttribute("x",160);t1.setAttribute("y",156);t1.setAttribute("text-anchor","middle");
+  t1.setAttribute("font-size","22");t1.setAttribute("font-weight","bold");t1.id="wheelName";
+  g.appendChild(t1);
+  const t2=document.createElementNS(NS,"text");
+  t2.setAttribute("x",160);t2.setAttribute("y",178);t2.setAttribute("text-anchor","middle");
+  t2.setAttribute("font-size","12");t2.id="wheelSub";t2.textContent="えらんだ色";
+  g.appendChild(t2);
+  wheelSvg.appendChild(g);
+}
+function updateWheel(){
+  const rel=REL[relMode];
+  const hues=rel.offsets.map(o=>mod360(selHue+o));
+  const segs=$$(".wseg");
+  segs.forEach(p=>{
+    const h=+p.dataset.hue;
+    const isSel=h===selHue,isRel=hues.includes(h);
+    p.setAttribute("stroke",isSel?"#333":(isRel?"#fff":"none"));
+    p.setAttribute("stroke-width",(isSel||isRel)?5:0);
+    p.style.opacity=(isSel||isRel)?1:.35;
+  });
+  segs.filter(p=>hues.includes(+p.dataset.hue)).forEach(p=>wheelSvg.appendChild(p));
+  wheelSvg.appendChild($("#wheelCenterG"));
+  $("#wheelCenter").setAttribute("fill",hsl(selHue,85,55));
+  const tc=(selHue>=30&&selHue<=200)?"#333":"#fff";
+  $("#wheelName").textContent=hueName(selHue);
+  $("#wheelName").setAttribute("fill",tc);
+  $("#wheelSub").setAttribute("fill",tc);
+  $("#relTitle").textContent=rel.name;
+  $("#relDesc").textContent=rel.desc;
+  $("#relNote").textContent=rel.note;
+  const row=$("#relSwatches");row.innerHTML="";
+  hues.forEach((h,i)=>{
+    row.appendChild(swatchEl(hsl(h,85,55),(i===0?"★ ":"")+hueName(h)));
+  });
+}
+const relBtnsWrap=$("#relBtns");
+Object.entries(REL).forEach(([key,v],i)=>{
+  const b=document.createElement("button");
+  b.className="relbtn"+(i===0?" on":"");
+  b.textContent=v.name.replace(/（.*）/,"");
+  b.addEventListener("click",()=>{
+    relMode=key;
+    $$("#relBtns .relbtn").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");updateWheel();
+  });
+  relBtnsWrap.appendChild(b);
+});
+buildWheel();updateWheel();
+
+/* ---------- 2. スライダー実験室 ---------- */
+function toneName(s,l){
+  if(l>=80)return s<30?"ほぼ白っぽい":"ペール（うすい）トーン";
+  if(l<=22)return"とても暗いトーン";
+  if(s>=75&&l>=40&&l<=62)return"ビビッド（あざやか）トーン";
+  if(s<=25)return"グレイッシュ（にごった）トーン";
+  if(l>=60)return"ライト（明るい）トーン";
+  if(l<=38)return"ダーク（暗い）トーン";
+  return"中間のトーン";
+}
+function updateSliders(){
+  const h=+$("#slH").value,s=+$("#slS").value,l=+$("#slL").value;
+  $("#slHv").textContent=h+"°";$("#slSv").textContent=s+"%";$("#slLv").textContent=l+"%";
+  const col=hsl(h,s,l);
+  $("#slPreview").style.background=col;
+  $("#slName").textContent=`${hueName(h)}っぽい色 ／ ${toneName(s,l)}`;
+  ["dotW","dotB","dotC1","dotC2"].forEach(id=>$("#"+id).style.background=col);
+  $("#compBgDemo").children[0].style.background=hsl(h,60,75);
+  $("#compBgDemo").children[1].style.background=hsl(h+180,60,45);
+}
+["slH","slS","slL"].forEach(id=>$("#"+id).addEventListener("input",updateSliders));
+$$(".tonebtns .btn").forEach(b=>b.addEventListener("click",()=>{
+  const[s,l]=b.dataset.tone.split(",").map(Number);
+  $("#slS").value=s;$("#slL").value=l;updateSliders();
+}));
+updateSliders();
+
+/* ---------- 3. 配色レッスン ---------- */
+function fillRow(el,hues,opts){
+  el.innerHTML="";
+  hues.forEach(spec=>{
+    const[h,s,l,label]=spec;
+    el.appendChild(swatchEl(hsl(h,s,l),label!==undefined?label:hueName(h)));
+  });
+}
+function updateSchemes(){
+  const h=+$("#schemeH").value;
+  $("#schemeHv").textContent=hueName(h);
+  fillRow($("#scDyad"),[[h,85,55],[h+180,85,55]]);
+  fillRow($("#scTriad"),[[h,85,55],[h+120,85,55],[h+240,85,55]]);
+  fillRow($("#scAnalog"),[[h-30,85,55],[h,85,55],[h+30,85,55]]);
+  fillRow($("#scSplit"),[[h,85,55],[h+150,85,55],[h+210,85,55]]);
+  fillRow($("#scMono"),[[h,60,85,"明"],[h,60,70,""],[h,60,55,""],[h,60,40,""],[h,60,25,"暗"]]);
+  $("#scGray").innerHTML="";
+  ["#ffffff","#cccccc","#999999","#555555","#1a1a1a"].forEach((c,i)=>{
+    $("#scGray").appendChild(swatchEl(c,i===0?"無彩色":""));
+  });
+  updateGrad();
+}
+function updateGrad(){
+  const h1=+$("#schemeH").value,h2=+$("#gradH2").value,n=+$("#gradN").value;
+  $("#gradH2v").textContent=hueName(h2);$("#gradNv").textContent=n;
+  const row=$("#scGrad");row.innerHTML="";
+  for(let i=0;i<n;i++){
+    const t=i/(n-1);
+    row.appendChild(swatchEl(hsl(lerpHue(h1,h2,t),80,55)));
+  }
+}
+$("#schemeH").addEventListener("input",updateSchemes);
+$("#gradH2").addEventListener("input",updateGrad);
+$("#gradN").addEventListener("input",updateGrad);
+updateSchemes();
+
+/* ---------- 4. 塗り絵スタジオ ---------- */
+let curColor=hsl(0,80,50),palMode="free";
+const ODAI=[
+  "夕方の風景にしてみよう（暖色を中心に！）",
+  "さわやかな朝の風景にしてみよう（寒色＋類似色）",
+  "「モノトーンしばり」で統一感のある絵にしよう",
+  "「補色しばり」でインパクトのある絵にしよう",
+  "夜の風景にしてみよう（暗いトーンを使って）",
+  "あたたかい春の風景にしてみよう",
+  "冬の寒い日の風景にしてみよう",
+  "現実にはない「ふしぎな色の世界」を作ってみよう"
+];
+function setCur(c,chip){
+  curColor=c;$("#curColor").style.background=c;
+  $$("#palette .pchip").forEach(x=>x.classList.remove("cur"));
+  if(chip)chip.classList.add("cur");
+}
+function addChip(c){
+  const d=document.createElement("div");
+  d.className="pchip";d.style.background=c;
+  d.addEventListener("click",()=>setCur(c,d));
+  $("#palette").appendChild(d);
+  return d;
+}
+function buildPalette(){
+  $("#palette").innerHTML="";
+  const baseH=+$("#nurieHue").value;
+  $("#nurieHuev").textContent=hueName(baseH);
+  let first=null;
+  if(palMode==="free"){
+    for(let i=0;i<12;i++){const ch=addChip(hsl(i*30,80,50));if(!first)first=ch;}
+    for(let i=0;i<12;i++)addChip(hsl(i*30,75,72));
+    ["#ffffff","#cccccc","#888888","#444444","#111111"].forEach(c=>addChip(c));
+  }else{
+    const offs={dyad:[0,180],triad:[0,120,240],analog:[-30,0,30],mono:[0]}[palMode];
+    offs.forEach(o=>{
+      const h=mod360(baseH+o);
+      const Ls=palMode==="mono"?[88,74,60,46,32,18]:[72,55,38];
+      Ls.forEach(l=>{const ch=addChip(hsl(h,palMode==="mono"?60:80,l));if(!first)first=ch;});
+    });
+    ["#ffffff","#bbbbbb","#333333"].forEach(c=>addChip(c));
+  }
+  if(first)first.click();
+}
+$$("#palModeBtns .relbtn").forEach(b=>b.addEventListener("click",()=>{
+  palMode=b.dataset.pal;
+  $$("#palModeBtns .relbtn").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  $("#nurieHueRow").style.display=palMode==="free"?"none":"flex";
+  buildPalette();
+}));
+$("#nurieHue").addEventListener("input",buildPalette);
+$$("#nurieSvg [data-region]").forEach(r=>{
+  r.addEventListener("click",()=>r.setAttribute("fill",curColor));
+});
+$("#nurieReset").addEventListener("click",()=>{
+  $$("#nurieSvg [data-region]").forEach(r=>r.setAttribute("fill","#f1f1f1"));
+});
+$("#odaiBtn").addEventListener("click",()=>{
+  $("#odaiBanner").textContent="🎯 お題："+pick(ODAI);
+});
+buildPalette();
+
+/* ---------- 5. 色の心理 ---------- */
+const ROOMS={
+  warm:{wall:hsl(35,75,82),floor:hsl(25,45,58),bed:hsl(5,70,62),rug:hsl(45,85,65),art:hsl(15,80,55),
+    feel:"🔥 あたたかい・元気・にぎやかな感じがするね！ 暖色は食欲ややる気もアップさせると言われているよ。"},
+  cool:{wall:hsl(210,55,82),floor:hsl(225,25,58),bed:hsl(195,55,58),rug:hsl(240,45,72),art:hsl(180,50,50),
+    feel:"❄️ すずしい・落ち着いた・静かな感じがするね！ 寒色は集中したい勉強部屋にぴったりだと言われているよ。"}
+};
+function setRoom(mode){
+  const r=ROOMS[mode];
+  $("#rWall").setAttribute("fill",r.wall);
+  $("#rFloor").setAttribute("fill",r.floor);
+  $("#rBed").setAttribute("fill",r.bed);
+  $("#rRug").setAttribute("fill",r.rug);
+  $("#rArt").setAttribute("fill",r.art);
+  $("#roomFeel").textContent=r.feel;
+}
+$("#roomWarm").addEventListener("click",()=>setRoom("warm"));
+$("#roomCool").addEventListener("click",()=>setRoom("cool"));
+setRoom("warm");
+$("#advSwap").addEventListener("click",()=>{
+  const a=$("#advA"),b=$("#advB");
+  const t=a.style.background;a.style.background=b.style.background;b.style.background=t;
+});
+$("#wtSwap").addEventListener("click",()=>{
+  const a=$("#wtA"),b=$("#wtB");
+  const t=a.style.background;a.style.background=b.style.background;b.style.background=t;
+});
+const IMG_DICT=[
+  ["赤",hsl(0,80,50),"情熱・エネルギー・危険・愛。目立たせたいところに！"],
+  ["橙",hsl(30,85,55),"陽気・親しみ・あたたかさ・食欲。フレンドリーな印象に。"],
+  ["黄",hsl(52,90,55),"明るさ・希望・注意。標識にも使われる、いちばん目立つ色。"],
+  ["緑",hsl(130,55,45),"自然・安心・成長・平和。心を落ち着かせる色。"],
+  ["青",hsl(215,75,50),"知的・誠実・冷静・さわやか。世界でいちばん人気のある色！"],
+  ["紫",hsl(280,50,50),"高貴・神秘・優雅。昔は王様しか使えない色だったよ。"],
+  ["ピンク",hsl(335,80,75),"かわいい・やさしい・幸せ。心をやわらかくする色。"],
+  ["白","#fafafa","清潔・純粋・はじまり。どんな色とも仲良くなれる。"],
+  ["黒","#1c1c1c","高級・力強さ・かっこよさ。引きしめ役として大活躍。"]
+];
+IMG_DICT.forEach(([name,col,desc])=>{
+  const w=swatchEl(col,name);
+  w.style.cursor="pointer";
+  w.addEventListener("click",()=>{
+    $("#imgDictOut").innerHTML=`<b>${name}</b>：${desc}`;
+  });
+  $("#imgDict").appendChild(w);
+});
+
+/* ---------- 6. クイズ ---------- */
+const QUIZ_TOTAL=10;
+const HUE12=[0,30,60,90,120,150,180,210,240,270,300,330];
+const NAMES=["赤","橙","黄","黄緑","緑","青緑","青","青紫","紫","赤紫"];
+let qNum=0,qScore=0,answered=false;
+function optBtn(content,isColor){
+  const b=document.createElement("button");b.className="qopt";
+  if(isColor){
+    const c=document.createElement("div");c.className="chip";c.style.background=content;
+    b.appendChild(c);
+  }else{
+    b.textContent=content;
+  }
+  return b;
+}
+function answerHandler(btn,ok,explain){
+  if(answered)return;
+  answered=true;
+  if(ok){qScore++;btn.classList.add("right");$("#quizFb").innerHTML="⭕ <span style='color:#2e9e5b'>正解！すごい！</span> "+explain;}
+  else{btn.classList.add("wrong");$("#quizFb").innerHTML="❌ <span style='color:#d34a4a'>ざんねん…</span> "+explain;}
+  $$("#quizOpts .qopt").forEach(b=>{if(b.dataset.ok==="1")b.classList.add("right");});
+  $("#quizNext").textContent=qNum>=QUIZ_TOTAL?"🏁 結果を見る":"次の問題へ ▶";
+  $("#quizNext").style.display="inline-block";
+}
+function nextQuestion(){
+  qNum++;answered=false;
+  $("#quizNext").style.display="none";$("#quizFb").textContent="";
+  $("#quizProgress").textContent=`第${qNum}問 ／ 全${QUIZ_TOTAL}問　いまの得点：${qScore}点`;
+  const vis=$("#quizVis"),opts=$("#quizOpts");
+  vis.innerHTML="";opts.innerHTML="";
+  const type=pick(["comp","scheme","warmcool","name"]);
+  let entries=[],explain="";
+  if(type==="comp"){
+    const h=pick(HUE12);
+    $("#quizQ").textContent="この色の「補色」はどれ？";
+    vis.appendChild(swatchEl(hsl(h,80,50),hueName(h),80));
+    const correct=mod360(h+180);
+    const set=shuffle([correct,mod360(h+60),mod360(h+120),mod360(h+300)]);
+    explain=`${hueName(h)}の補色は、色相環で正反対にある「${hueName(correct)}」だよ。`;
+    set.forEach(hh=>entries.push({btn:optBtn(hsl(hh,80,50),true),ok:hh===correct}));
+  }else if(type==="scheme"){
+    const h=pick(HUE12);
+    const defs={
+      "補色（ダイアード）":{hues:[[h,80,50],[h+180,80,50]],ex:"2色が色相環で正反対 → 補色（ダイアード）だね。"},
+      "トライアド":{hues:[[h,80,50],[h+120,80,50],[h+240,80,50]],ex:"色相環を3等分する3色 → トライアドだね。"},
+      "類似色":{hues:[[h-30,80,50],[h,80,50],[h+30,80,50]],ex:"色相環でとなりどうしの色 → 類似色だね。"},
+      "モノトーン":{hues:[[h,60,80],[h,60,55],[h,60,30]],ex:"同じ色相で明るさだけ変化 → モノトーンだね。"}
+    };
+    const keys=Object.keys(defs),correct=pick(keys);
+    $("#quizQ").textContent="この配色の名前はどれ？";
+    defs[correct].hues.forEach(([hh,s,l])=>vis.appendChild(swatchEl(hsl(hh,s,l))));
+    explain=defs[correct].ex;
+    shuffle(keys.slice()).forEach(k=>entries.push({btn:optBtn(k,false),ok:k===correct}));
+  }else if(type==="warmcool"){
+    const isWarm=Math.random()<.5;
+    const h=isWarm?pick([0,15,30,45]):pick([180,200,220,240]);
+    $("#quizQ").textContent="この色は暖色？寒色？";
+    vis.appendChild(swatchEl(hsl(h,80,55),"",80));
+    explain=isWarm?`${hueName(h)}は赤・橙・黄のなかまだから「暖色」だよ。`:`${hueName(h)}は青のなかまだから「寒色」だよ。`;
+    [["暖色（あたたかい色）",isWarm],["寒色（つめたい色）",!isWarm]].forEach(([t,ok])=>entries.push({btn:optBtn(t,false),ok}));
+  }else{
+    const h=pick(HUE12);
+    const correct=hueName(h);
+    $("#quizQ").textContent="この色の色相名はどれ？";
+    vis.appendChild(swatchEl(hsl(h,80,50),"",80));
+    const wrongs=shuffle(NAMES.filter(n=>n!==correct)).slice(0,3);
+    explain=`この色は「${correct}」だよ。`;
+    shuffle([correct,...wrongs]).forEach(n=>entries.push({btn:optBtn(n,false),ok:n===correct}));
+  }
+  entries.forEach(({btn,ok})=>{
+    if(ok)btn.dataset.ok="1";
+    btn.addEventListener("click",()=>answerHandler(btn,ok,explain));
+    opts.appendChild(btn);
+  });
+}
+function showResult(){
+  $("#quizBox").style.display="none";
+  $("#quizResult").style.display="block";
+  $("#quizScoreMsg").textContent=`けっか発表：${qScore} ／ ${QUIZ_TOTAL}点！`;
+  let c;
+  if(qScore>=9)c="🏆 カラーマスター認定！色彩感覚バッチリ、芸術家の素質あり！";
+  else if(qScore>=7)c="✨ すばらしい！配色のルールがかなり身についてるよ。";
+  else if(qScore>=5)c="😊 いい調子！「色相環」と「配色レッスン」のタブで復習すると、もっと伸びるよ。";
+  else c="🌱 これからこれから！色相環をくるくるさわって、もう一回チャレンジしてみよう！";
+  $("#quizComment").textContent=c;
+}
+function startQuiz(){
+  qNum=0;qScore=0;
+  $("#quizResult").style.display="none";
+  $("#quizBox").style.display="block";
+  $("#quizStart").style.display="none";
+  nextQuestion();
+}
+$("#quizStart").addEventListener("click",startQuiz);
+$("#quizRetry").addEventListener("click",startQuiz);
+$("#quizNext").addEventListener("click",()=>{
+  if(qNum>=QUIZ_TOTAL)showResult();else nextQuestion();
+});
+</script>
+</body>
+</html>
